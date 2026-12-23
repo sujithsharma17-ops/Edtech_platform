@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in to your library</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font-family: system-ui, sans-serif; max-width: 22rem; margin: 3rem auto; padding: 0 1rem; }
+  h1 { font-family: Georgia, serif; }
+  input, button { width: 100%; box-sizing: border-box; padding: .75rem; margin: .35rem 0; font: inherit; }
+  button { cursor: pointer; }
+</style>
+</head>
+<body>
+<h1>Your books and lessons</h1>
+
+<div id="signedOut">
+  <input id="email" type="email" placeholder="Email" aria-label="Email">
+  <input id="password" type="password" placeholder="Password (6+ characters)" aria-label="Password">
+  <button id="login">Sign in</button>
+  <button id="signup">Create account</button>
+  <button id="google">Continue with Google</button>
+</div>
+
+<div id="signedIn" hidden>
+  <p id="who"></p>
+  <button id="logout">Sign out</button>
+</div>
+
+<p id="message" role="status"></p>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
+  import { getAuth, onAuthStateChanged, signInWithEmailAndPassword,
+    createUserWithEmailAndPassword, signInWithPopup, GoogleAuthProvider, signOut }
+    from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
+
+  // Replace with your own config from the Firebase console
+  const firebaseConfig = {
+    apiKey: "PASTE_HERE",
+    authDomain: "PASTE_HERE",
+    projectId: "PASTE_HERE",
+    appId: "PASTE_HERE"
+  };
+
+  const auth = getAuth(initializeApp(firebaseConfig));
+  const $ = (id) => document.getElementById(id);
+
+  async function run(action) {
+    $("message").textContent = "";
+    try { await action(); }
+    catch (error) { $("message").textContent = "Sign-in failed: " + error.code; }
+  }
+
+  $("login").onclick = () => run(() =>
+    signInWithEmailAndPassword(auth, $("email").value, $("password").value));
+  $("signup").onclick = () => run(() =>
+    createUserWithEmailAndPassword(auth, $("email").value, $("password").value));
+  $("google").onclick = () => run(() =>
+    signInWithPopup(auth, new GoogleAuthProvider()));
+  $("logout").onclick = () => run(() => signOut(auth));
+
+  onAuthStateChanged(auth, (user) => {
+    $("signedOut").hidden = !!user;
+    $("signedIn").hidden = !user;
+    $("who").textContent = user ? "Signed in as " + user.email : "";
+  });
+</script>
+</body>
+</html>
