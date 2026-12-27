@@ -24,7 +24,36 @@ import { SUPER_ADMIN_EMAIL } from "../firebase.js";
 import { escapeHtml, formatDate, formatDuration, openModal, confirmDialog, toast, icons } from "../utils/dom.js";
 import { detectVideoProvider, buildVideoEmbedHtml } from "../utils/media.js";
 import { renderMarkdown } from "../utils/markdown.js";
+import { uploadAdminMedia } from "../storage.js";
 import { navigate } from "../router.js";
+
+function bindMediaUpload(el, { input, fileInput, kind, label, appendResource = false }) {
+  const target = el.querySelector(input);
+  const picker = el.querySelector(fileInput);
+  const button = el.querySelector(`[data-upload-for="${fileInput.slice(1)}"]`);
+  const status = el.querySelector(`[data-upload-status="${fileInput.slice(1)}"]`);
+  button.onclick = () => picker.click();
+  picker.onchange = async () => {
+    const file = picker.files?.[0];
+    if (!file) return;
+    button.disabled = true;
+    status.textContent = "Uploading…";
+    try {
+      const url = await uploadAdminMedia(file, kind);
+      if (appendResource) {
+        const resources = el.querySelector(input);
+        resources.value = `${resources.value.trim()}${resources.value.trim() ? "\n" : ""}${label} | ${url}`;
+      } else target.value = url;
+      status.textContent = "Upload complete.";
+    } catch (error) {
+      status.textContent = error.message;
+      toast(`Upload failed: ${error.message}`, "error");
+    } finally {
+      button.disabled = false;
+      picker.value = "";
+    }
+  };
+}
 
 function denyView(container) {
   container.innerHTML = `
@@ -77,6 +106,11 @@ function openCourseModal(course, onSaved) {
         <div class="field full">
           <label for="c-thumb">Thumbnail Image URL (optional)</label>
           <input id="c-thumb" class="input" type="url" value="${escapeHtml(course?.thumbnailUrl || "")}" placeholder="https://...">
+          <div style="display:flex;align-items:center;gap:10px;margin-top:8px;">
+            <input id="c-thumb-file" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+            <button type="button" class="btn btn-secondary btn-sm" data-upload-for="c-thumb-file">Upload image</button>
+            <span data-upload-status="c-thumb-file" class="field-hint">JPG, PNG or WebP · up to 10 MB</span>
+          </div>
         </div>
         <div class="field full" style="flex-direction:row;align-items:center;gap:8px;">
           <input id="c-feat" type="checkbox" ${course?.isFeatured ? "checked" : ""}>
@@ -89,6 +123,7 @@ function openCourseModal(course, onSaved) {
       <button class="btn btn-primary" id="save-course-btn">${isEdit ? "Save Changes" : "Create Course"}</button>
     `,
     onMount: (el, close) => {
+      bindMediaUpload(el, { input: "#c-thumb", fileInput: "#c-thumb-file", kind: "courseThumbnail" });
       el.querySelector("#save-course-btn").onclick = async () => {
         const title = el.querySelector("#c-title").value.trim();
         if (!title) { toast("Course title is required.", "warning"); return; }
@@ -169,6 +204,11 @@ function openLessonModal(courseId, lesson, nextOrder, onSaved) {
         <div class="field full">
           <label for="l-resources">Resources (optional, one per line: <code>Label | https://...</code>)</label>
           <textarea id="l-resources" class="textarea" style="min-height:76px;" placeholder="Slides PDF | https://example.com/slides.pdf">${escapeHtml(resText)}</textarea>
+          <div style="display:flex;align-items:center;gap:10px;margin-top:8px;">
+            <input id="l-resource-file" type="file" accept="application/pdf" hidden>
+            <button type="button" class="btn btn-secondary btn-sm" data-upload-for="l-resource-file">Upload PDF resource</button>
+            <span data-upload-status="l-resource-file" class="field-hint">PDF · up to 50 MB</span>
+          </div>
         </div>
       </form>
     `,
@@ -177,6 +217,7 @@ function openLessonModal(courseId, lesson, nextOrder, onSaved) {
       <button class="btn btn-primary" id="save-lesson-btn">${isEdit ? "Save Lesson" : "Add Lesson"}</button>
     `,
     onMount: (el, close) => {
+      bindMediaUpload(el, { input: "#l-resources", fileInput: "#l-resource-file", kind: "lessonResource", label: "Lesson resource", appendResource: true });
       const urlInput = el.querySelector("#l-url");
       const provSelect = el.querySelector("#l-provider");
       const preview = el.querySelector("#l-preview");
@@ -261,6 +302,11 @@ function openBookModal(book, onSaved) {
         <div class="field full" id="pdf-url-wrap" ${book?.format === "pdf" ? "" : "hidden"}>
           <label for="b-pdf">PDF URL (HTTPS or Google Drive share link)</label>
           <input id="b-pdf" class="input" type="url" value="${escapeHtml(book?.pdfUrl || "")}" placeholder="https://drive.google.com/file/d/.../view">
+          <div style="display:flex;align-items:center;gap:10px;margin-top:8px;">
+            <input id="b-pdf-file" type="file" accept="application/pdf" hidden>
+            <button type="button" class="btn btn-secondary btn-sm" data-upload-for="b-pdf-file">Upload PDF</button>
+            <span data-upload-status="b-pdf-file" class="field-hint">PDF · up to 50 MB</span>
+          </div>
         </div>
         <div class="field full">
           <label for="b-desc">Description</label>
@@ -269,6 +315,11 @@ function openBookModal(book, onSaved) {
         <div class="field">
           <label for="b-cover">Cover Image URL (optional)</label>
           <input id="b-cover" class="input" type="url" value="${escapeHtml(book?.coverUrl || "")}" placeholder="https://...">
+          <div style="display:flex;align-items:center;gap:10px;margin-top:8px;">
+            <input id="b-cover-file" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+            <button type="button" class="btn btn-secondary btn-sm" data-upload-for="b-cover-file">Upload cover</button>
+            <span data-upload-status="b-cover-file" class="field-hint">JPG, PNG or WebP · up to 10 MB</span>
+          </div>
         </div>
         <div class="field">
           <label for="b-readmin">Estimated Reading Time (minutes)</label>
@@ -285,6 +336,8 @@ function openBookModal(book, onSaved) {
       <button class="btn btn-primary" id="save-book-btn">${isEdit ? "Save Changes" : "Create Book"}</button>
     `,
     onMount: (el, close) => {
+      bindMediaUpload(el, { input: "#b-pdf", fileInput: "#b-pdf-file", kind: "bookPdf" });
+      bindMediaUpload(el, { input: "#b-cover", fileInput: "#b-cover-file", kind: "bookCover" });
       const fmtSel = el.querySelector("#b-format");
       const pdfWrap = el.querySelector("#pdf-url-wrap");
       fmtSel.onchange = () => { pdfWrap.hidden = fmtSel.value !== "pdf"; };
@@ -516,6 +569,7 @@ export async function renderAdminBookDetail(container, bookId) {
     container.innerHTML = `<div class="page-container"><div class="empty-state"><h3>Book not found</h3><a href="#/admin" class="btn btn-primary btn-sm">Back to Admin Studio</a></div></div>`;
     return;
   }
+  const canManageBook = state.isSuperAdmin || book.createdByUid === state.user?.uid;
 
   container.innerHTML = `
     <div class="page-container">
@@ -523,8 +577,8 @@ export async function renderAdminBookDetail(container, bookId) {
         <a href="#/admin" class="btn btn-ghost btn-sm">${icons.arrowLeft} Back to Admin Studio</a>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <a href="#/book/${escapeHtml(bookId)}" class="btn btn-secondary btn-sm">Preview as Learner</a>
-          <button id="edit-book-meta" class="btn btn-secondary btn-sm">Edit Details</button>
-          ${book.format !== "pdf" ? `<button id="add-ch-btn" class="btn btn-primary btn-sm">${icons.plus} Add Chapter</button>` : ""}
+          ${canManageBook ? `<button id="edit-book-meta" class="btn btn-secondary btn-sm">Edit Details</button>
+          ${book.format !== "pdf" ? `<button id="add-ch-btn" class="btn btn-primary btn-sm">${icons.plus} Add Chapter</button>` : ""}` : ""}
         </div>
       </div>
 
@@ -565,8 +619,8 @@ export async function renderAdminBookDetail(container, bookId) {
                       <td>${formatDuration(ch.readingTimeMin)}</td>
                       <td>${formatDate(ch.updatedAt)}</td>
                       <td class="row-actions">
-                        <button class="btn btn-secondary btn-sm" data-edit-ch="${escapeHtml(ch.id)}">Edit</button>
-                        <button class="btn btn-danger-soft btn-sm" data-del-ch="${escapeHtml(ch.id)}">Delete</button>
+                        ${canManageBook ? `<button class="btn btn-secondary btn-sm" data-edit-ch="${escapeHtml(ch.id)}">Edit</button>
+                        <button class="btn btn-danger-soft btn-sm" data-del-ch="${escapeHtml(ch.id)}">Delete</button>` : ""}
                       </td>
                     </tr>
                   `).join("")}
@@ -579,7 +633,8 @@ export async function renderAdminBookDetail(container, bookId) {
     </div>
   `;
 
-  container.querySelector("#edit-book-meta").onclick = () =>
+  const editBookButton = container.querySelector("#edit-book-meta");
+  if (editBookButton) editBookButton.onclick = () =>
     openBookModal(book, () => renderAdminBookDetail(container, bookId));
   const addChBtn = container.querySelector("#add-ch-btn");
   if (addChBtn) {
@@ -642,7 +697,7 @@ export async function renderAdminView(container) {
         <div class="section-header">
           <div>
             <h2>Admin Studio</h2>
-            <p>Manage courses, books, and announcements. Only the Super Admin can change user roles or account status.</p>
+            <p>Manage video courses, books, learners, and platform announcements.</p>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <button id="new-course-btn" class="btn btn-primary btn-sm">${icons.plus} New Course</button>
@@ -654,7 +709,7 @@ export async function renderAdminView(container) {
         <section class="grid-stats">
           <div class="stat-card"><span class="stat-label">Courses (Published / Total)</span><span class="stat-value">${pubCourses} / ${courses.length}</span></div>
           <div class="stat-card"><span class="stat-label">Books (Published / Total)</span><span class="stat-value">${pubBooks} / ${books.length}</span></div>
-          <div class="stat-card"><span class="stat-label">Registered Users</span><span class="stat-value">${users.length}</span></div>
+          <div class="stat-card"><span class="stat-label">Registered Learners</span><span class="stat-value">${users.length}</span></div>
           <div class="stat-card"><span class="stat-label">Active Announcements</span><span class="stat-value">${announcements.filter((a) => a.active).length}</span></div>
         </section>
 
@@ -704,7 +759,9 @@ export async function renderAdminView(container) {
                 <table class="table">
                   <thead><tr><th>Book</th><th>Format</th><th>Content</th><th>Status</th><th>Updated</th><th></th></tr></thead>
                   <tbody>
-                    ${books.map((b) => `
+                    ${books.map((b) => {
+                      const canManageBook = state.isSuperAdmin || b.createdByUid === state.user?.uid;
+                      return `
                       <tr>
                         <td>
                           <strong>${escapeHtml(b.title)}</strong>
@@ -716,11 +773,12 @@ export async function renderAdminView(container) {
                         <td>${formatDate(b.updatedAt)}</td>
                         <td class="row-actions">
                           <a href="#/admin/books/${escapeHtml(b.id)}" class="btn btn-primary btn-sm">${b.format === "pdf" ? "Manage" : "Chapters"}</a>
-                          <button class="btn btn-secondary btn-sm" data-edit-b="${escapeHtml(b.id)}">Edit</button>
-                          <button class="btn btn-danger-soft btn-sm" data-del-b="${escapeHtml(b.id)}">Delete</button>
+                          ${canManageBook ? `<button class="btn btn-secondary btn-sm" data-edit-b="${escapeHtml(b.id)}">Edit</button>
+                          <button class="btn btn-danger-soft btn-sm" data-del-b="${escapeHtml(b.id)}">Delete</button>` : ""}
                         </td>
                       </tr>
-                    `).join("")}
+                    `;
+                    }).join("")}
                   </tbody>
                 </table>
               </div>
@@ -744,14 +802,14 @@ export async function renderAdminView(container) {
                         <td><span class="badge ${u.status === "suspended" ? "badge-danger" : "badge-success"}">${escapeHtml(u.status || "active")}</span></td>
                         <td>${formatDate(u.lastLoginAt)}</td>
                         <td class="row-actions">
-                          ${isRoot ? `<span style="font-size:0.78rem;color:var(--text-subtle);">Protected</span>` : state.isSuperAdmin ? `
+                          ${isRoot ? `<span style="font-size:0.78rem;color:var(--text-subtle);">Protected</span>` : `
                             <button class="btn btn-secondary btn-sm" data-toggle-role="${escapeHtml(u.id)}" data-role="${u.role === "admin" ? "user" : "admin"}">
                               ${u.role === "admin" ? "Make Learner" : "Make Admin"}
                             </button>
                             <button class="btn ${u.status === "suspended" ? "btn-secondary" : "btn-danger-soft"} btn-sm" data-toggle-status="${escapeHtml(u.id)}" data-status="${u.status === "suspended" ? "active" : "suspended"}">
                               ${u.status === "suspended" ? "Reactivate" : "Suspend"}
                             </button>
-                          ` : `<span style="font-size:0.78rem;color:var(--text-subtle);">View only</span>`}
+                          `}
                         </td>
                       </tr>
                     `;
