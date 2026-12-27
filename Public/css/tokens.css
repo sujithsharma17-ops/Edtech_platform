@@ -1,77 +1,79 @@
 :root {
   --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-serif: 'Newsreader', Georgia, 'Times New Roman', serif;
-
   --radius-sm: 8px;
   --radius-md: 12px;
   --radius-lg: 16px;
   --radius-xl: 20px;
   --radius-pill: 999px;
-
-  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
-  --shadow-md: 0 4px 16px rgba(15, 23, 42, 0.08);
-  --shadow-lg: 0 16px 40px rgba(15, 23, 42, 0.14);
-
+  --shadow-sm: 0 2px 8px rgba(20, 38, 52, 0.06);
+  --shadow-md: 0 10px 28px rgba(20, 38, 52, 0.11);
+  --shadow-lg: 0 22px 60px rgba(20, 38, 52, 0.2);
   --sidebar-w: 256px;
   --topbar-h: 64px;
-
-  --accent: #4f46e5;
-  --accent-hover: #4338ca;
-  --accent-soft: #eef2ff;
-  --accent-text: #4338ca;
-
-  --success: #059669;
-  --success-soft: #ecfdf5;
-  --warning: #d97706;
-  --warning-soft: #fffbeb;
-  --danger: #dc2626;
-  --danger-soft: #fef2f2;
+  --accent: #1f6b56;
+  --accent-hover: #175744;
+  --accent-soft: #e5f0e9;
+  --accent-text: #175744;
+  --success: #19704f;
+  --success-soft: #e5f2ea;
+  --warning: #946819;
+  --warning-soft: rgba(224, 176, 69, 0.18);
+  --danger: #b64038;
+  --danger-soft: #fae9e6;
 }
 
 [data-theme="light"] {
-  --bg: #f6f7fb;
-  --surface: #ffffff;
-  --surface-2: #f1f5f9;
-  --surface-hover: #f8fafc;
-  --border: #e2e8f0;
-  --border-strong: #cbd5e1;
-  --text: #0f172a;
-  --text-muted: #475569;
-  --text-subtle: #64748b;
-  --overlay: rgba(15, 23, 42, 0.48);
-  --code-bg: #f1f5f9;
+  --bg: #f5f1e8;
+  --page-wash: rgba(249, 247, 239, 0.66);
+  --surface: rgba(255, 253, 247, 0.96);
+  --surface-2: rgba(241, 237, 225, 0.96);
+  --surface-hover: #f5f1e8;
+  --border: rgba(30, 54, 73, 0.12);
+  --border-strong: rgba(30, 54, 73, 0.22);
+  --text: #17334d;
+  --text-muted: #455c6c;
+  --text-subtle: #6c7a82;
+  --overlay: rgba(15, 29, 42, 0.46);
+  --code-bg: #f0ede4;
 }
 
 [data-theme="dark"] {
-  --bg: #0b1120;
-  --surface: #111827;
-  --surface-2: #1e293b;
-  --surface-hover: #172033;
-  --border: #1f2937;
-  --border-strong: #334155;
-  --text: #f1f5f9;
-  --text-muted: #cbd5e1;
-  --text-subtle: #94a3b8;
-  --accent-soft: rgba(99, 102, 241, 0.16);
-  --accent-text: #a5b4fc;
-  --success-soft: rgba(16, 185, 129, 0.14);
-  --warning-soft: rgba(245, 158, 11, 0.14);
-  --danger-soft: rgba(239, 68, 68, 0.14);
-  --overlay: rgba(2, 6, 23, 0.72);
-  --code-bg: #1e293b;
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
-  --shadow-md: 0 6px 20px rgba(0, 0, 0, 0.35);
-  --shadow-lg: 0 18px 48px rgba(0, 0, 0, 0.5);
+  --bg: #101b2a;
+  --page-wash: rgba(11, 22, 34, 0.84);
+  --surface: rgba(16, 30, 44, 0.96);
+  --surface-2: rgba(25, 43, 56, 0.96);
+  --surface-hover: #203747;
+  --border: rgba(236, 224, 193, 0.13);
+  --border-strong: rgba(236, 224, 193, 0.23);
+  --text: #f5f1e7;
+  --text-muted: #d1d6d2;
+  --text-subtle: #aab5b5;
+  --accent: #4b9976;
+  --accent-hover: #63aa86;
+  --accent-soft: rgba(70, 145, 105, 0.2);
+  --accent-text: #a8d9b9;
+  --success: #69c295;
+  --success-soft: rgba(60, 154, 103, 0.18);
+  --warning: #e5be6d;
+  --warning-soft: rgba(205, 158, 58, 0.17);
+  --danger: #f08c80;
+  --danger-soft: rgba(182, 64, 56, 0.18);
+  --overlay: rgba(3, 12, 20, 0.7);
+  --code-bg: #192b38;
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.18);
+  --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.24);
+  --shadow-lg: 0 22px 60px rgba(0, 0, 0, 0.38);
 }
 
 /* Reader-only palettes */
 .reader-shell[data-reader-theme="light"] {
-  --r-bg: #ffffff;
-  --r-surface: #f8fafc;
-  --r-text: #1e293b;
-  --r-muted: #64748b;
-  --r-border: #e2e8f0;
-  --r-code: #f1f5f9;
+  --r-bg: #fffdf7;
+  --r-surface: #f5f1e8;
+  --r-text: #23394a;
+  --r-muted: #687782;
+  --r-border: #e5e0d4;
+  --r-code: #f0ede4;
 }
 .reader-shell[data-reader-theme="sepia"] {
   --r-bg: #f7f1e3;
@@ -82,10 +84,10 @@
   --r-code: #eadfc8;
 }
 .reader-shell[data-reader-theme="dark"] {
-  --r-bg: #0f172a;
-  --r-surface: #1e293b;
-  --r-text: #e2e8f0;
-  --r-muted: #94a3b8;
-  --r-border: #334155;
-  --r-code: #1e293b;
+  --r-bg: #101b2a;
+  --r-surface: #192b38;
+  --r-text: #f0eee6;
+  --r-muted: #aab5b5;
+  --r-border: #304352;
+  --r-code: #192b38;
 }
