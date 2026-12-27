@@ -639,7 +639,7 @@ export async function renderAdminView(container) {
         <div class="section-header">
           <div>
             <h2>Admin Studio</h2>
-            <p>Manage video courses, books, learners, and platform announcements.</p>
+            <p>Manage courses, books, and announcements. Only the Super Admin can change user roles or account status.</p>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <button id="new-course-btn" class="btn btn-primary btn-sm">${icons.plus} New Course</button>
@@ -651,7 +651,7 @@ export async function renderAdminView(container) {
         <section class="grid-stats">
           <div class="stat-card"><span class="stat-label">Courses (Published / Total)</span><span class="stat-value">${pubCourses} / ${courses.length}</span></div>
           <div class="stat-card"><span class="stat-label">Books (Published / Total)</span><span class="stat-value">${pubBooks} / ${books.length}</span></div>
-          <div class="stat-card"><span class="stat-label">Registered Learners</span><span class="stat-value">${users.length}</span></div>
+          <div class="stat-card"><span class="stat-label">Registered Users</span><span class="stat-value">${users.length}</span></div>
           <div class="stat-card"><span class="stat-label">Active Announcements</span><span class="stat-value">${announcements.filter((a) => a.active).length}</span></div>
         </section>
 
@@ -738,14 +738,14 @@ export async function renderAdminView(container) {
                         <td><span class="badge ${u.status === "suspended" ? "badge-danger" : "badge-success"}">${escapeHtml(u.status || "active")}</span></td>
                         <td>${formatDate(u.lastLoginAt)}</td>
                         <td class="row-actions">
-                          ${isRoot ? `<span style="font-size:0.78rem;color:var(--text-subtle);">Protected</span>` : `
+                          ${isRoot ? `<span style="font-size:0.78rem;color:var(--text-subtle);">Protected</span>` : state.isSuperAdmin ? `
                             <button class="btn btn-secondary btn-sm" data-toggle-role="${escapeHtml(u.id)}" data-role="${u.role === "admin" ? "user" : "admin"}">
                               ${u.role === "admin" ? "Make Learner" : "Make Admin"}
                             </button>
                             <button class="btn ${u.status === "suspended" ? "btn-secondary" : "btn-danger-soft"} btn-sm" data-toggle-status="${escapeHtml(u.id)}" data-status="${u.status === "suspended" ? "active" : "suspended"}">
                               ${u.status === "suspended" ? "Reactivate" : "Suspend"}
                             </button>
-                          `}
+                          ` : `<span style="font-size:0.78rem;color:var(--text-subtle);">View only</span>`}
                         </td>
                       </tr>
                     `;
