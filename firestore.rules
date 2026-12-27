@@ -14,8 +14,8 @@ rules_version = '2';
 //   - email: string (required, immutable for non-admins, valid email or empty, <= 254 chars)
 //   - displayName: string (required, 0..120 chars)
 //   - photoURL: string (required, empty or http/https URL, <= 1000 chars)
-//   - role: string enum ['admin', 'user'] (required; only super admin or delegated admin may change)
-//   - status: string enum ['active', 'suspended'] (required; only admin may change)
+//   - role: string enum ['admin', 'user'] (required; only super admin may change)
+//   - status: string enum ['active', 'suspended'] (required; only super admin may change)
 //   - createdAt: timestamp (required, immutable, == request.time on create)
 //   - lastLoginAt: timestamp (required)
 //
@@ -437,10 +437,9 @@ service cloud.firestore {
                 request.resource.data.status == 'active')
             )
           ) ||
-          // Admin role/status management (delegated admins cannot alter super admin account)
-          (isAdmin() &&
-            request.resource.data.diff(resource.data).affectedKeys().hasOnly(['role', 'status']) &&
-            (isSuperAdmin() || resource.data.email.lower() != 'sujithsharma17@gmail.com')
+          // Only the verified super admin can change a user's role or account status.
+          (isSuperAdmin() &&
+            request.resource.data.diff(resource.data).affectedKeys().hasOnly(['role', 'status'])
           )
         );
 
