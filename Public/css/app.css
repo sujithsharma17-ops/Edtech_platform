@@ -918,3 +918,35 @@ html, body {
   }
   .table { min-width: 720px; }
 }
+
+
+/* Clean watermark treatment for the background artwork.
+   The original seal and quote are masked only in this background layer;
+   the separate brand logo asset remains untouched. */
+html, body {
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(circle at 50% 46%,
+      transparent 0 102px,
+      color-mix(in srgb, var(--bg) 98%, transparent) 116px 176px,
+      transparent 194px),
+    linear-gradient(to bottom,
+      transparent 0 71%,
+      color-mix(in srgb, var(--bg) 78%, transparent) 76%,
+      var(--bg) 84% 100%),
+    linear-gradient(var(--page-wash), var(--page-wash)),
+    url("/assets/pratham-palep-background.jpg");
+  background-position: center center;
+  background-size: cover;
+  background-attachment: fixed;
+  background-repeat: no-repeat;
+}
+.page-container {
+  background: color-mix(in srgb, var(--surface) 94%, transparent);
+  min-height: calc(100vh - var(--topbar-h) - 52px);
+}
+.page-container::before {
+  background:
+    radial-gradient(circle at 100% 0%, rgba(214, 173, 74, 0.055), transparent 26%),
+    radial-gradient(circle at 0% 100%, rgba(37, 115, 84, 0.045), transparent 28%);
+}
