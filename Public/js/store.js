@@ -110,8 +110,8 @@ export async function syncUserProfile(user) {
       }
       await updateDoc(ref, updates).catch(() => {});
       state.profile = { ...data, ...updates, id: snap.id };
-      state.isSuspended = data.status === "suspended" && !state.isSuperAdmin;
       state.isAdmin = state.isSuperAdmin || (data.role === "admin" && !state.isSuspended);
+      state.isSuspended = data.status === "suspended" && !state.isSuperAdmin;
     }
   } catch (err) {
     state.dbError = describeFirestoreError(err);
@@ -176,6 +176,7 @@ export async function saveCourse(courseId, data) {
   }
   const ref = await addDoc(collection(db, "courses"), {
     ...payload,
+    createdByUid: state.user.uid,
     lessonCount: 0,
     totalDurationMin: 0,
     createdAt: serverTimestamp()

@@ -12,7 +12,7 @@ import { renderBookReaderView } from "./views/bookReaderView.js";
 import { renderLibraryView } from "./views/libraryView.js";
 import { renderAdminView, renderAdminCourseDetail, renderAdminBookDetail } from "./views/adminView.js";
 
-const THEME_KEY = "pratham_palep_theme_v2";
+const THEME_KEY = "pratham_palep_theme";
 const appRoot = document.getElementById("app");
 
 function applyTheme(theme) {
@@ -25,7 +25,7 @@ function applyTheme(theme) {
 let currentTheme = applyTheme(
   (() => {
     try { return localStorage.getItem(THEME_KEY); } catch { return null; }
-  })() || "light"
+  })() || (window.matchMedia?.("(prefers-color-scheme: dark)").matches ? "dark" : "light")
 );
 
 function routeTitle(route) {
@@ -52,7 +52,7 @@ function renderShell(route) {
       <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
       <aside class="sidebar">
         <a href="#/home" class="brand">
-          <img class="brand-logo" src="/assets/pratham-palep-logo.jpg" alt="">
+          <img class="brand-logo" src="/assets/pratham-palep-logo.png" alt="">
           <span>Pratham Palep eLibrary</span>
         </a>
 

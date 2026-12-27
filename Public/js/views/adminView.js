@@ -427,6 +427,7 @@ export async function renderAdminCourseDetail(container, courseId) {
     container.innerHTML = `<div class="page-container"><div class="empty-state"><h3>Course not found</h3><a href="#/admin" class="btn btn-primary btn-sm">Back to Admin Studio</a></div></div>`;
     return;
   }
+  const canManageCourse = state.isSuperAdmin || course.createdByUid === state.user?.uid;
 
   container.innerHTML = `
     <div class="page-container">
@@ -434,8 +435,8 @@ export async function renderAdminCourseDetail(container, courseId) {
         <a href="#/admin" class="btn btn-ghost btn-sm">${icons.arrowLeft} Back to Admin Studio</a>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <a href="#/course/${escapeHtml(courseId)}" class="btn btn-secondary btn-sm">Preview as Learner</a>
-          <button id="edit-course-meta" class="btn btn-secondary btn-sm">Edit Details</button>
-          <button id="add-lesson-btn" class="btn btn-primary btn-sm">${icons.plus} Add Video Lesson</button>
+          ${canManageCourse ? `<button id="edit-course-meta" class="btn btn-secondary btn-sm">Edit Details</button>
+          <button id="add-lesson-btn" class="btn btn-primary btn-sm">${icons.plus} Add Video Lesson</button>` : ""}
         </div>
       </div>
 
@@ -468,9 +469,9 @@ export async function renderAdminCourseDetail(container, courseId) {
                     <td>${escapeHtml(l.moduleName || "Module 1")}</td>
                     <td><span class="badge">${escapeHtml(l.videoProvider || "youtube")}</span></td>
                     <td>${formatDuration(l.durationMin)}</td>
-                    <td class="row-actions">
+                    <td class="row-actions">${canManageCourse ? `
                       <button class="btn btn-secondary btn-sm" data-edit-l="${escapeHtml(l.id)}">Edit</button>
-                      <button class="btn btn-danger-soft btn-sm" data-del-l="${escapeHtml(l.id)}">Delete</button>
+                      <button class="btn btn-danger-soft btn-sm" data-del-l="${escapeHtml(l.id)}">Delete</button>` : ""}
                     </td>
                   </tr>
                 `).join("")}
@@ -482,10 +483,12 @@ export async function renderAdminCourseDetail(container, courseId) {
     </div>
   `;
 
-  container.querySelector("#edit-course-meta").onclick = () =>
-    openCourseModal(course, () => renderAdminCourseDetail(container, courseId));
-  container.querySelector("#add-lesson-btn").onclick = () =>
-    openLessonModal(courseId, null, lessons.length + 1, () => renderAdminCourseDetail(container, courseId));
+  if (canManageCourse) {
+    container.querySelector("#edit-course-meta").onclick = () =>
+      openCourseModal(course, () => renderAdminCourseDetail(container, courseId));
+    container.querySelector("#add-lesson-btn").onclick = () =>
+      openLessonModal(courseId, null, lessons.length + 1, () => renderAdminCourseDetail(container, courseId));
+  }
   container.querySelectorAll("[data-edit-l]").forEach((btn) => {
     btn.onclick = () => {
       const lesson = lessons.find((x) => x.id === btn.dataset.editL);
@@ -669,7 +672,9 @@ export async function renderAdminView(container) {
                 <table class="table">
                   <thead><tr><th>Course</th><th>Category</th><th>Lessons</th><th>Status</th><th>Updated</th><th></th></tr></thead>
                   <tbody>
-                    ${courses.map((c) => `
+                    ${courses.map((c) => {
+                      const canManageCourse = state.isSuperAdmin || c.createdByUid === state.user?.uid;
+                      return `
                       <tr>
                         <td>
                           <strong>${escapeHtml(c.title)}</strong>
@@ -681,11 +686,12 @@ export async function renderAdminView(container) {
                         <td>${formatDate(c.updatedAt)}</td>
                         <td class="row-actions">
                           <a href="#/admin/courses/${escapeHtml(c.id)}" class="btn btn-primary btn-sm">Lessons</a>
-                          <button class="btn btn-secondary btn-sm" data-edit-c="${escapeHtml(c.id)}">Edit</button>
-                          <button class="btn btn-danger-soft btn-sm" data-del-c="${escapeHtml(c.id)}">Delete</button>
+                          ${canManageCourse ? `<button class="btn btn-secondary btn-sm" data-edit-c="${escapeHtml(c.id)}">Edit</button>
+                          <button class="btn btn-danger-soft btn-sm" data-del-c="${escapeHtml(c.id)}">Delete</button>` : ""}
                         </td>
                       </tr>
-                    `).join("")}
+                    `;
+                    }).join("")}
                   </tbody>
                 </table>
               </div>

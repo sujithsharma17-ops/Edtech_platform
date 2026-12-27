@@ -94,7 +94,7 @@ export async function renderDashboardView(container) {
   const completedCount = progressList.filter((p) => (p.percentComplete || 0) >= 100).length;
 
   const featuredCourses = courses.filter((c) => c.isFeatured);
-  const displayCourses = (featuredCourses.length ? featuredCourses : courses).slice(0, 4);
+  const displayCourses = featuredCourses.length ? featuredCourses : courses;
   const featuredBooks = books.filter((b) => b.isFeatured);
   const displayBooks = (featuredBooks.length ? featuredBooks : books).slice(0, 4);
 

@@ -168,6 +168,13 @@ service cloud.firestore {
       return exists(path) && get(path).data.status == 'published';
     }
 
+    function canManageCourse(courseId) {
+      let path = /databases/$(database)/documents/courses/$(courseId);
+      return isSuperAdmin() ||
+        (isAuthenticated() && isNotSuspended() && exists(path) &&
+          get(path).data.createdByUid == request.auth.uid);
+    }
+
     function isPublishedBook(bookId) {
       let path = /databases/$(database)/documents/books/$(bookId);
       return exists(path) && get(path).data.status == 'published';
@@ -251,12 +258,12 @@ service cloud.firestore {
       return hasOnlyAllowedFields([
           'title', 'description', 'category', 'level', 'instructor',
           'thumbnailUrl', 'status', 'isFeatured', 'lessonCount',
-          'totalDurationMin', 'createdAt', 'updatedAt'
+          'totalDurationMin', 'createdByUid', 'createdAt', 'updatedAt'
         ]) &&
         hasRequiredFields([
           'title', 'description', 'category', 'level', 'instructor',
           'thumbnailUrl', 'status', 'isFeatured', 'lessonCount',
-          'totalDurationMin', 'createdAt', 'updatedAt'
+          'totalDurationMin', 'createdByUid', 'createdAt', 'updatedAt'
         ]) &&
         isStringInRange(data.title, 1, 200) &&
         isStringInRange(data.description, 0, 5000) &&
@@ -270,6 +277,7 @@ service cloud.firestore {
         data.lessonCount >= 0 &&
         data.lessonCount <= 10000 &&
         isNumberInRange(data.totalDurationMin, 0, 1000000) &&
+        isStringInRange(data.createdByUid, 1, 128) &&
         data.createdAt is timestamp &&
         data.updatedAt is timestamp;
     }
@@ -486,26 +494,27 @@ service cloud.firestore {
         (resource.data.status == 'published' || isAdmin());
       allow create: if isAdmin() &&
         isValidCourse(request.resource.data) &&
+        request.resource.data.createdByUid == request.auth.uid &&
         request.resource.data.createdAt == request.time &&
         request.resource.data.updatedAt == request.time;
-      allow update: if isAdmin() &&
+      allow update: if canManageCourse(courseId) &&
         isValidCourse(request.resource.data) &&
-        areImmutableFieldsUnchanged(['createdAt']) &&
+        areImmutableFieldsUnchanged(['createdAt', 'createdByUid']) &&
         request.resource.data.updatedAt == request.time;
-      allow delete: if isAdmin();
+      allow delete: if canManageCourse(courseId);
 
       match /lessons/{lessonId} {
         allow read: if isAuthenticated() &&
           (isAdmin() || isPublishedCourse(courseId));
-        allow create: if isAdmin() &&
+        allow create: if canManageCourse(courseId) &&
           isValidLesson(request.resource.data) &&
           request.resource.data.createdAt == request.time &&
           request.resource.data.updatedAt == request.time;
-        allow update: if isAdmin() &&
+        allow update: if canManageCourse(courseId) &&
           isValidLesson(request.resource.data) &&
           areImmutableFieldsUnchanged(['createdAt']) &&
           request.resource.data.updatedAt == request.time;
-        allow delete: if isAdmin();
+        allow delete: if canManageCourse(courseId);
       }
     }
 

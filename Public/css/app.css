@@ -4,10 +4,25 @@ html, body {
   margin: 0;
   padding: 0;
   font-family: var(--font-sans);
-  background: var(--bg) url("/assets/pratham-palep-background.jpg") center center / cover fixed no-repeat;
+  background: var(--bg) url("/assets/pratham-palep-background.png") center center / cover fixed no-repeat;
   color: var(--text);
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
+}
+
+.brand-logo {
+  width: 38px;
+  height: 38px;
+  object-fit: contain;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.app-root { min-height: 100vh; }
+.shell { background: rgba(255, 255, 255, 0.12); }
+.sidebar, .topbar, .auth-panel {
+  background-color: color-mix(in srgb, var(--surface) 88%, transparent);
+  backdrop-filter: blur(10px);
 }
 
 a { color: var(--accent-text); text-decoration: none; }
@@ -34,10 +49,6 @@ button, input, select, textarea { font: inherit; color: inherit; }
   animation: spin 0.75s linear infinite;
 }
 @keyframes spin { to { transform: rotate(360deg); } }
-
-/* Brand identity */
-.brand-logo { width: 38px; height: 38px; object-fit: contain; border-radius: 50%; flex-shrink: 0; }
-.app-root { min-height: 100vh; }
 
 /* App Shell */
 .shell {
@@ -565,7 +576,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
   background: transparent;
 }
 .auth-showcase {
-  background: linear-gradient(145deg, #1e1b4b 0%, #3730a3 50%, #6d28d9 100%);
+  background: linear-gradient(rgba(16, 39, 73, 0.82), rgba(16, 39, 73, 0.82)), url("/assets/pratham-palep-background.png") center / cover no-repeat;
   color: #fff;
   padding: 56px 52px;
   display: flex;
@@ -698,6 +709,12 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .toast.success { border-left-color: var(--success); }
 .toast.error { border-left-color: var(--danger); }
 .toast.warning { border-left-color: var(--warning); }
+
+/* Keep the supplied tribute artwork visible across every route. */
+.sidebar, .topbar { background: color-mix(in srgb, var(--surface) 86%, transparent); }
+.auth-page { background: transparent; }
+.auth-panel { background: color-mix(in srgb, var(--surface) 58%, transparent); backdrop-filter: blur(8px); }
+.auth-card { background: color-mix(in srgb, var(--surface) 90%, transparent); }
 @keyframes slideUp {
   from { opacity: 0; transform: translateY(12px); }
   to { opacity: 1; transform: translateY(0); }
@@ -731,221 +748,4 @@ button, input, select, textarea { font: inherit; color: inherit; }
   .topbar { padding: 0 14px; }
   .page-container { padding: 18px 14px 56px; }
   .form-grid { grid-template-columns: 1fr; }
-}
-
-/* Keep the tribute artwork visible behind every route. */
-.sidebar, .topbar { background: color-mix(in srgb, var(--surface) 86%, transparent); }
-.auth-page { background: transparent; }
-.auth-panel { background: color-mix(in srgb, var(--surface) 58%, transparent); backdrop-filter: blur(8px); }
-.auth-card { background: color-mix(in srgb, var(--surface) 90%, transparent); }
-
-
-/* Pratham Palep eLibrary visual finish */
-html, body {
-  min-height: 100%;
-  background-color: var(--bg);
-  background-image: linear-gradient(var(--page-wash), var(--page-wash)), url("/assets/pratham-palep-background.jpg");
-  background-position: center center;
-  background-size: cover;
-  background-attachment: fixed;
-  background-repeat: no-repeat;
-}
-.shell, .main-area, .auth-page { background: transparent; }
-.sidebar, .topbar {
-  background: var(--surface);
-  backdrop-filter: none;
-  border-color: var(--border);
-}
-.topbar { box-shadow: 0 1px 0 var(--border); }
-.brand-logo {
-  width: 42px;
-  height: 42px;
-  object-fit: cover;
-  border-radius: 50%;
-  flex: 0 0 42px;
-  border: 1px solid rgba(213, 174, 83, 0.52);
-  box-shadow: 0 2px 8px rgba(19, 48, 71, 0.14);
-}
-.brand-mark { background: linear-gradient(135deg, #173d63, #1f6b56); }
-.nav-link.active { background: var(--accent-soft); color: var(--accent-text); }
-.user-pill { background: var(--surface-2); border: 1px solid var(--border); }
-.hero-banner {
-  position: relative;
-  overflow: hidden;
-  background: linear-gradient(118deg, #183c62 0%, #1d5b51 100%);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  box-shadow: 0 12px 30px rgba(20, 46, 62, 0.17);
-}
-.hero-banner::after {
-  content: "";
-  position: absolute;
-  inset: 9px;
-  border: 1px solid rgba(229, 190, 109, 0.3);
-  border-radius: 13px;
-  pointer-events: none;
-}
-.hero-banner > * { position: relative; z-index: 1; }
-.hero-banner .btn-light { color: #183c62; background: #fffdf7; }
-.hero-banner .btn-light:hover { background: #f2ead6; }
-.hero-banner .btn-outline-light {
-  background: rgba(255, 255, 255, 0.1);
-  border-color: rgba(255, 255, 255, 0.34);
-}
-.media-thumb { background: linear-gradient(135deg, #1c4568, #28765b); }
-.media-thumb.book-thumb { background: linear-gradient(135deg, #d2a844, #21644f); }
-.progress-fill { background: linear-gradient(90deg, #1f6b56, #d6ad4f); }
-.card, .stat-card, .media-card, .empty-state, .auth-card, .modal {
-  background-color: var(--surface);
-  border-color: var(--border);
-}
-.stat-card {
-  box-shadow: var(--shadow-sm);
-  border-top: 2px solid rgba(31, 107, 86, 0.45);
-}
-.banner-warning {
-  color: var(--text);
-  background: var(--warning-soft);
-  border-color: color-mix(in srgb, var(--warning) 32%, transparent);
-}
-.auth-page { background: transparent; }
-.auth-showcase {
-  background: linear-gradient(100deg, color-mix(in srgb, var(--surface) 76%, transparent), color-mix(in srgb, var(--surface) 50%, transparent));
-  color: var(--text);
-}
-.auth-showcase .brand { color: var(--text) !important; }
-.auth-showcase h1 { color: var(--text); }
-.auth-showcase p { color: var(--text-muted); opacity: 1; }
-.auth-feature {
-  background: var(--surface);
-  border-color: var(--border);
-  box-shadow: var(--shadow-sm);
-}
-.auth-feature span { color: var(--text-muted); opacity: 1; }
-.auth-panel { background: transparent; backdrop-filter: none; }
-.auth-card {
-  background: var(--surface);
-  border-color: var(--border);
-  box-shadow: 0 18px 48px rgba(20, 38, 52, 0.16);
-}
-.input, .select, .textarea { background: var(--surface); }
-.btn-secondary { background: var(--surface); }
-.filter-bar .input, .filter-bar .select { box-shadow: 0 2px 8px rgba(20, 38, 52, 0.04); }
-.section-header h2 { color: var(--text); }
-.empty-state { box-shadow: var(--shadow-sm); }
-.auth-showcase .auth-features { gap: 12px; }
-.auth-showcase .auth-feature { border-radius: 14px; }
-
-@media (max-width: 960px) {
-  .grid-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .sidebar { background: var(--surface); }
-  .auth-page { background: transparent; }
-}
-@media (max-width: 600px) {
-  .page-container { padding: 20px 16px 48px; gap: 20px; }
-  .hero-banner { padding: 24px 22px; }
-  .hero-actions { width: 100%; }
-  .hero-actions .btn { flex: 1 1 auto; }
-  .grid-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-  .stat-card { padding: 15px; }
-  .filter-bar .search-input { flex: 1 1 100%; max-width: none; }
-  .filter-bar .select { flex: 1 1 calc(50% - 6px); min-width: 0; }
-  .auth-panel { padding: 16px; }
-  .auth-card { padding: 24px 20px; }
-}
-
-
-/* Premium route surface: content stays distinct from the tribute artwork. */
-.page-container {
-  position: relative;
-  isolation: isolate;
-  width: calc(100% - 36px);
-  max-width: 1240px;
-  margin: 18px auto 32px;
-  min-height: calc(100vh - var(--topbar-h) - 52px);
-  padding: 28px 24px 44px;
-  background: color-mix(in srgb, var(--surface) 92%, transparent);
-  border: 1px solid var(--border);
-  border-radius: 22px;
-  box-shadow: 0 14px 38px rgba(20, 38, 52, 0.09);
-}
-.page-container > * { position: relative; z-index: 1; }
-.page-container::before {
-  content: "";
-  position: absolute;
-  z-index: 0;
-  inset: 0;
-  border-radius: inherit;
-  background:
-    radial-gradient(circle at 100% 0%, rgba(214, 173, 74, 0.07), transparent 28%),
-    radial-gradient(circle at 0% 100%, rgba(37, 115, 84, 0.06), transparent 30%);
-  pointer-events: none;
-}
-.table-wrap {
-  border: 1px solid var(--border);
-  border-radius: 13px;
-  background: var(--surface);
-  scrollbar-width: thin;
-  scrollbar-color: var(--border-strong) transparent;
-}
-.table { min-width: 720px; }
-.table th { background: var(--surface-2); }
-.table td { background: color-mix(in srgb, var(--surface) 94%, transparent); }
-.table tbody tr:hover td { background: var(--surface-hover); }
-.hero-banner { border-radius: 22px; }
-.hero-banner::before {
-  content: "";
-  position: absolute;
-  width: 240px;
-  height: 240px;
-  right: 4%;
-  top: -155px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.055);
-  pointer-events: none;
-}
-.card, .media-card, .stat-card, .empty-state, .auth-card {
-  border-radius: 16px;
-  box-shadow: var(--shadow-sm);
-}
-.media-card:hover { box-shadow: var(--shadow-md); }
-.btn { border-radius: 10px; }
-@media (max-width: 600px) {
-  .page-container {
-    width: calc(100% - 20px);
-    margin: 10px auto 24px;
-    padding: 18px 14px 34px;
-    border-radius: 17px;
-  }
-  .table { min-width: 720px; }
-}
-
-
-/* Clean watermark treatment for the background artwork.
-   The original seal and quote are masked only in this background layer;
-   the separate brand logo asset remains untouched. */
-html, body {
-  background-color: var(--bg);
-  background-image:
-    radial-gradient(circle at 50% 46%,
-      transparent 0 102px,
-      color-mix(in srgb, var(--bg) 98%, transparent) 116px 176px,
-      transparent 194px),
-    linear-gradient(to bottom,
-      transparent 0 70%,
-      var(--bg) 73% 100%),
-    linear-gradient(var(--page-wash), var(--page-wash)),
-    url("/assets/pratham-palep-background.jpg");
-  background-position: center center;
-  background-size: cover;
-  background-attachment: fixed;
-  background-repeat: no-repeat;
-}
-.page-container {
-  background: color-mix(in srgb, var(--surface) 94%, transparent);
-  min-height: calc(100vh - var(--topbar-h) - 52px);
-}
-.page-container::before {
-  background:
-    radial-gradient(circle at 100% 0%, rgba(214, 173, 74, 0.055), transparent 26%),
-    radial-gradient(circle at 0% 100%, rgba(37, 115, 84, 0.045), transparent 28%);
 }
