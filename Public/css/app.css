@@ -4,7 +4,7 @@ html, body {
   margin: 0;
   padding: 0;
   font-family: var(--font-sans);
-  background: var(--bg) url("/assets/pratham-palep-background-soft.svg") center center / cover fixed no-repeat;
+  background: var(--bg) url("/assets/pratham-palep-background-artwork.png") center center / cover fixed no-repeat;
   color: var(--text);
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
@@ -576,7 +576,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
   background: transparent;
 }
 .auth-showcase {
-  background: linear-gradient(rgba(16, 39, 73, 0.82), rgba(16, 39, 73, 0.82)), url("/assets/pratham-palep-background-soft.svg") center / cover no-repeat;
+  background: linear-gradient(rgba(16, 39, 73, 0.82), rgba(16, 39, 73, 0.82)), url("/assets/pratham-palep-background-artwork.png") center / cover no-repeat;
   color: #fff;
   padding: 56px 52px;
   display: flex;
