@@ -29,6 +29,7 @@ import {
   writeBatch,
   increment
 } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
+import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-functions.js";
 
 export const firebaseConfig = {
   apiKey: "AIzaSyDi2lZ7Awec15nhv_26gTwMjDkmP21CQHw",
@@ -45,6 +46,8 @@ export const SUPER_ADMIN_EMAIL = "sujithsharma17@gmail.com";
 export const app = initializeApp(firebaseConfig);
 export const auth = getAuth(app);
 export const db = getFirestore(app);
+export const functions = getFunctions(app, "us-central1");
+export const setUserAccessRemote = httpsCallable(functions, "setUserAccess");
 
 export {
   onAuthStateChanged,
