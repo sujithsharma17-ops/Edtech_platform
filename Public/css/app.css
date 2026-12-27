@@ -861,8 +861,9 @@ html, body {
   width: calc(100% - 36px);
   max-width: 1240px;
   margin: 18px auto 32px;
+  min-height: calc(100vh - var(--topbar-h) - 52px);
   padding: 28px 24px 44px;
-  background: color-mix(in srgb, var(--surface) 82%, transparent);
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
   border: 1px solid var(--border);
   border-radius: 22px;
   box-shadow: 0 14px 38px rgba(20, 38, 52, 0.09);
