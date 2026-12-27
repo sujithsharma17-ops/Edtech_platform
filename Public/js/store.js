@@ -1,6 +1,7 @@
 import {
   db,
   SUPER_ADMIN_EMAIL,
+  setUserAccessRemote,
   collection,
   doc,
   getDoc,
@@ -110,7 +111,7 @@ export async function syncUserProfile(user) {
       }
       await updateDoc(ref, updates).catch(() => {});
       state.profile = { ...data, ...updates, id: snap.id };
-      state.isAdmin = state.isSuperAdmin || (data.role === "admin" && !state.isSuspended);
+      state.isAdmin = state.isSuperAdmin || data.role === "admin";
       state.isSuspended = data.status === "suspended" && !state.isSuperAdmin;
     }
   } catch (err) {
@@ -295,6 +296,7 @@ export async function saveBook(bookId, data) {
   }
   const ref = await addDoc(collection(db, "books"), {
     ...payload,
+    createdByUid: state.user.uid,
     chapterCount: 0,
     createdAt: serverTimestamp()
   });
@@ -501,5 +503,6 @@ export async function updateUserAccess(uid, { role, status }) {
   const updates = {};
   if (role === "admin" || role === "user") updates.role = role;
   if (status === "active" || status === "suspended") updates.status = status;
-  await updateDoc(doc(db, "users", uid), updates);
+  if (!Object.keys(updates).length) throw new Error("Choose a valid role or status.");
+  await setUserAccessRemote({ uid, ...updates });
 }
