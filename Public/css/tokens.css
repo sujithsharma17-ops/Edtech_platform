@@ -1,0 +1,91 @@
+:root {
+  --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-serif: 'Newsreader', Georgia, 'Times New Roman', serif;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-pill: 999px;
+
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --shadow-md: 0 4px 16px rgba(15, 23, 42, 0.08);
+  --shadow-lg: 0 16px 40px rgba(15, 23, 42, 0.14);
+
+  --sidebar-w: 256px;
+  --topbar-h: 64px;
+
+  --accent: #4f46e5;
+  --accent-hover: #4338ca;
+  --accent-soft: #eef2ff;
+  --accent-text: #4338ca;
+
+  --success: #059669;
+  --success-soft: #ecfdf5;
+  --warning: #d97706;
+  --warning-soft: #fffbeb;
+  --danger: #dc2626;
+  --danger-soft: #fef2f2;
+}
+
+[data-theme="light"] {
+  --bg: #f6f7fb;
+  --surface: #ffffff;
+  --surface-2: #f1f5f9;
+  --surface-hover: #f8fafc;
+  --border: #e2e8f0;
+  --border-strong: #cbd5e1;
+  --text: #0f172a;
+  --text-muted: #475569;
+  --text-subtle: #64748b;
+  --overlay: rgba(15, 23, 42, 0.48);
+  --code-bg: #f1f5f9;
+}
+
+[data-theme="dark"] {
+  --bg: #0b1120;
+  --surface: #111827;
+  --surface-2: #1e293b;
+  --surface-hover: #172033;
+  --border: #1f2937;
+  --border-strong: #334155;
+  --text: #f1f5f9;
+  --text-muted: #cbd5e1;
+  --text-subtle: #94a3b8;
+  --accent-soft: rgba(99, 102, 241, 0.16);
+  --accent-text: #a5b4fc;
+  --success-soft: rgba(16, 185, 129, 0.14);
+  --warning-soft: rgba(245, 158, 11, 0.14);
+  --danger-soft: rgba(239, 68, 68, 0.14);
+  --overlay: rgba(2, 6, 23, 0.72);
+  --code-bg: #1e293b;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+  --shadow-md: 0 6px 20px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 18px 48px rgba(0, 0, 0, 0.5);
+}
+
+/* Reader-only palettes */
+.reader-shell[data-reader-theme="light"] {
+  --r-bg: #ffffff;
+  --r-surface: #f8fafc;
+  --r-text: #1e293b;
+  --r-muted: #64748b;
+  --r-border: #e2e8f0;
+  --r-code: #f1f5f9;
+}
+.reader-shell[data-reader-theme="sepia"] {
+  --r-bg: #f7f1e3;
+  --r-surface: #efe7d4;
+  --r-text: #3a2f22;
+  --r-muted: #6e5c45;
+  --r-border: #dfd3b8;
+  --r-code: #eadfc8;
+}
+.reader-shell[data-reader-theme="dark"] {
+  --r-bg: #0f172a;
+  --r-surface: #1e293b;
+  --r-text: #e2e8f0;
+  --r-muted: #94a3b8;
+  --r-border: #334155;
+  --r-code: #1e293b;
+}

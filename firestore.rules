@@ -1,0 +1,562 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// This security rules file assumes the following Firestore structure
+// for the EdTech Platform (project: edtechplatform-d4093):
+//
+// Collection: users
+// Document ID: {userId} (matches Firebase Auth UID)
+// Fields (CONTAINS PII — owner or admin read only):
+//   - uid: string (required, immutable, matches document ID)
+//   - email: string (required, immutable for non-admins, valid email or empty, <= 254 chars)
+//   - displayName: string (required, 0..120 chars)
+//   - photoURL: string (required, empty or http/https URL, <= 1000 chars)
+//   - role: string enum ['admin', 'user'] (required; only super admin or delegated admin may change)
+//   - status: string enum ['active', 'suspended'] (required; only admin may change)
+//   - createdAt: timestamp (required, immutable, == request.time on create)
+//   - lastLoginAt: timestamp (required)
+//
+// Subcollection: users/{userId}/progress
+// Document ID: {itemId} (e.g., course_{courseId} or book_{bookId})
+// Fields (owner-only read; owner write blocked when suspended unless super admin):
+//   - type: string enum ['course', 'book'] (required)
+//   - itemId: string (required, 1..128 chars)
+//   - percentComplete: number (required, 0..100)
+//   - completedLessonIds: list (optional, max 2000 items)
+//   - lastLessonId: string (optional, 0..128 chars)
+//   - lastChapterId: string (optional, 0..128 chars)
+//   - updatedAt: timestamp (required, == request.time)
+//
+// Subcollection: users/{userId}/bookmarks
+// Document ID: {bookmarkId} (e.g., course_{courseId}_{lessonId} or book_{bookId}_{chapterId})
+// Fields (owner-only read; owner write blocked when suspended unless super admin):
+//   - itemType: string enum ['course', 'book'] (required)
+//   - itemId: string (required, 1..128 chars)
+//   - refId: string (required, 0..120 chars)
+//   - title: string (required, 0..200 chars)
+//   - subtitle: string (required, 0..200 chars)
+//   - createdAt: timestamp (required, immutable, == request.time on create)
+//
+// Subcollection: users/{userId}/notes
+// Document ID: {noteId} (e.g., note_course_{courseId}_{lessonId})
+// Fields (owner-only read; owner write blocked when suspended unless super admin):
+//   - itemType: string enum ['course', 'book'] (required)
+//   - itemId: string (required, 1..128 chars)
+//   - refId: string (required, 0..120 chars)
+//   - title: string (required, 0..200 chars)
+//   - text: string (required, 0..10000 chars)
+//   - updatedAt: timestamp (required, == request.time)
+//
+// Collection: courses
+// Document ID: {courseId} (auto-generated)
+// Fields (authenticated read if status == 'published'; admin read/write/delete all):
+//   - title: string (required, 1..200 chars)
+//   - description: string (required, 0..5000 chars)
+//   - category: string (required, 1..80 chars)
+//   - level: string enum ['Beginner', 'Intermediate', 'Advanced'] (required)
+//   - instructor: string (required, 1..120 chars)
+//   - thumbnailUrl: string (required, empty or http/https URL, <= 1000 chars)
+//   - status: string enum ['draft', 'published'] (required)
+//   - isFeatured: bool (required)
+//   - lessonCount: int (required, 0..10000)
+//   - totalDurationMin: number (required, 0..1000000)
+//   - createdAt: timestamp (required, immutable, == request.time on create)
+//   - updatedAt: timestamp (required, == request.time)
+//
+// Subcollection: courses/{courseId}/lessons
+// Document ID: {lessonId} (auto-generated)
+// Fields (authenticated read if parent course is published; admin read/write/delete all):
+//   - title: string (required, 1..200 chars)
+//   - moduleName: string (required, 1..120 chars)
+//   - order: number (required, 0..10000)
+//   - videoProvider: string enum ['youtube', 'vimeo', 'drive', 'mp4'] (required)
+//   - videoUrl: string (required, http/https URL, 1..1000 chars)
+//   - durationMin: number (required, 0..10000)
+//   - summary: string (required, 0..5000 chars)
+//   - resources: list of maps {label, url} (required, max 30 items)
+//   - createdAt: timestamp (required, immutable, == request.time on create)
+//   - updatedAt: timestamp (required, == request.time)
+//
+// Collection: books
+// Document ID: {bookId} (auto-generated)
+// Fields (authenticated read if status == 'published'; admin read/write/delete all):
+//   - title: string (required, 1..200 chars)
+//   - author: string (required, 0..160 chars)
+//   - description: string (required, 0..5000 chars)
+//   - category: string (required, 1..80 chars)
+//   - coverUrl: string (required, empty or http/https URL, <= 1000 chars)
+//   - format: string enum ['chapters', 'pdf'] (required)
+//   - pdfUrl: string (required, empty or http/https URL, <= 1000 chars)
+//   - estimatedReadMin: number (required, 0..1000000)
+//   - chapterCount: int (required, 0..10000)
+//   - status: string enum ['draft', 'published'] (required)
+//   - isFeatured: bool (required)
+//   - createdAt: timestamp (required, immutable, == request.time on create)
+//   - updatedAt: timestamp (required, == request.time)
+//
+// Subcollection: books/{bookId}/chapters
+// Document ID: {chapterId} (auto-generated)
+// Fields (authenticated read if parent book is published; admin read/write/delete all):
+//   - order: number (required, 0..10000)
+//   - title: string (required, 1..240 chars)
+//   - contentMarkdown: string (required, 0..250000 chars)
+//   - readingTimeMin: number (required, 0..10000)
+//   - createdAt: timestamp (required, immutable, == request.time on create)
+//   - updatedAt: timestamp (required, == request.time)
+//
+// Collection: announcements
+// Document ID: {announcementId} (auto-generated)
+// Fields (authenticated read if active == true; admin read/write/delete all):
+//   - title: string (required, 1..160 chars)
+//   - body: string (required, 0..2000 chars)
+//   - active: bool (required)
+//   - createdAt: timestamp (required, immutable, == request.time on create)
+//   - updatedAt: timestamp (required, == request.time)
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isSuperAdmin() {
+      return isAuthenticated() &&
+        'email' in request.auth.token &&
+        request.auth.token.email is string &&
+        'email_verified' in request.auth.token &&
+        request.auth.token.email_verified == true &&
+        request.auth.token.email.lower() == 'sujithsharma17@gmail.com';
+    }
+
+    function userDocPath(userId) {
+      return /databases/$(database)/documents/users/$(userId);
+    }
+
+    function isDelegatedAdmin() {
+      return isAuthenticated() &&
+        exists(userDocPath(request.auth.uid)) &&
+        get(userDocPath(request.auth.uid)).data.role == 'admin' &&
+        get(userDocPath(request.auth.uid)).data.status != 'suspended';
+    }
+
+    function isAdmin() {
+      return isSuperAdmin() || isDelegatedAdmin();
+    }
+
+    function isNotSuspended() {
+      return isSuperAdmin() ||
+        !exists(userDocPath(request.auth.uid)) ||
+        get(userDocPath(request.auth.uid)).data.status != 'suspended';
+    }
+
+    function isPublishedCourse(courseId) {
+      let path = /databases/$(database)/documents/courses/$(courseId);
+      return exists(path) && get(path).data.status == 'published';
+    }
+
+    function isPublishedBook(bookId) {
+      let path = /databases/$(database)/documents/books/$(bookId);
+      return exists(path) && get(path).data.status == 'published';
+    }
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isStringInRange(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidOptionalString(data, field, minLen, maxLen) {
+      return !(field in data) || isStringInRange(data[field], minLen, maxLen);
+    }
+
+    function isValidUrl(url) {
+      return url is string &&
+        url.size() > 0 &&
+        url.size() <= 1000 &&
+        (url.matches("^https://.*") || url.matches("^http://.*"));
+    }
+
+    function isValidUrlOrEmpty(url) {
+      return url is string &&
+        url.size() <= 1000 &&
+        (url == '' || url.matches("^https://.*") || url.matches("^http://.*"));
+    }
+
+    function isValidEmailOrEmpty(email) {
+      return email is string &&
+        email.size() <= 254 &&
+        (email == '' || email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$"));
+    }
+
+    function isNumberInRange(val, minVal, maxVal) {
+      return (val is int || val is float) && val >= minVal && val <= maxVal;
+    }
+
+    function isValidList(list, maxSize) {
+      return list is list && list.size() <= maxSize;
+    }
+
+    function isValidOptionalList(data, field, maxSize) {
+      return !(field in data) || isValidList(data[field], maxSize);
+    }
+
+    // ===============================================================
+    // Domain Validators (Called in BOTH create and update rules)
+    // ===============================================================
+
+    function isValidUser(data) {
+      return hasOnlyAllowedFields([
+          'uid', 'email', 'displayName', 'photoURL',
+          'role', 'status', 'createdAt', 'lastLoginAt'
+        ]) &&
+        hasRequiredFields([
+          'uid', 'email', 'displayName', 'photoURL',
+          'role', 'status', 'createdAt', 'lastLoginAt'
+        ]) &&
+        isStringInRange(data.uid, 1, 128) &&
+        isValidEmailOrEmpty(data.email) &&
+        isStringInRange(data.displayName, 0, 120) &&
+        isValidUrlOrEmpty(data.photoURL) &&
+        data.role in ['admin', 'user'] &&
+        data.status in ['active', 'suspended'] &&
+        data.createdAt is timestamp &&
+        data.lastLoginAt is timestamp;
+    }
+
+    function isValidCourse(data) {
+      return hasOnlyAllowedFields([
+          'title', 'description', 'category', 'level', 'instructor',
+          'thumbnailUrl', 'status', 'isFeatured', 'lessonCount',
+          'totalDurationMin', 'createdAt', 'updatedAt'
+        ]) &&
+        hasRequiredFields([
+          'title', 'description', 'category', 'level', 'instructor',
+          'thumbnailUrl', 'status', 'isFeatured', 'lessonCount',
+          'totalDurationMin', 'createdAt', 'updatedAt'
+        ]) &&
+        isStringInRange(data.title, 1, 200) &&
+        isStringInRange(data.description, 0, 5000) &&
+        isStringInRange(data.category, 1, 80) &&
+        data.level in ['Beginner', 'Intermediate', 'Advanced'] &&
+        isStringInRange(data.instructor, 1, 120) &&
+        isValidUrlOrEmpty(data.thumbnailUrl) &&
+        data.status in ['draft', 'published'] &&
+        data.isFeatured is bool &&
+        data.lessonCount is int &&
+        data.lessonCount >= 0 &&
+        data.lessonCount <= 10000 &&
+        isNumberInRange(data.totalDurationMin, 0, 1000000) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidLesson(data) {
+      return hasOnlyAllowedFields([
+          'title', 'moduleName', 'order', 'videoProvider', 'videoUrl',
+          'durationMin', 'summary', 'resources', 'createdAt', 'updatedAt'
+        ]) &&
+        hasRequiredFields([
+          'title', 'moduleName', 'order', 'videoProvider', 'videoUrl',
+          'durationMin', 'summary', 'resources', 'createdAt', 'updatedAt'
+        ]) &&
+        isStringInRange(data.title, 1, 200) &&
+        isStringInRange(data.moduleName, 1, 120) &&
+        isNumberInRange(data.order, 0, 10000) &&
+        data.videoProvider in ['youtube', 'vimeo', 'drive', 'mp4'] &&
+        isValidUrl(data.videoUrl) &&
+        isNumberInRange(data.durationMin, 0, 10000) &&
+        isStringInRange(data.summary, 0, 5000) &&
+        isValidList(data.resources, 30) &&
+        (data.resources.size() == 0 || (
+          data.resources[0] is map &&
+          data.resources[0].keys().hasOnly(['label', 'url']) &&
+          isStringInRange(data.resources[0].label, 1, 200) &&
+          isValidUrl(data.resources[0].url)
+        )) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidBook(data) {
+      return hasOnlyAllowedFields([
+          'title', 'author', 'description', 'category', 'coverUrl',
+          'format', 'pdfUrl', 'estimatedReadMin', 'chapterCount',
+          'status', 'isFeatured', 'createdAt', 'updatedAt'
+        ]) &&
+        hasRequiredFields([
+          'title', 'author', 'description', 'category', 'coverUrl',
+          'format', 'pdfUrl', 'estimatedReadMin', 'chapterCount',
+          'status', 'isFeatured', 'createdAt', 'updatedAt'
+        ]) &&
+        isStringInRange(data.title, 1, 200) &&
+        isStringInRange(data.author, 0, 160) &&
+        isStringInRange(data.description, 0, 5000) &&
+        isStringInRange(data.category, 1, 80) &&
+        isValidUrlOrEmpty(data.coverUrl) &&
+        data.format in ['chapters', 'pdf'] &&
+        isValidUrlOrEmpty(data.pdfUrl) &&
+        isNumberInRange(data.estimatedReadMin, 0, 1000000) &&
+        data.chapterCount is int &&
+        data.chapterCount >= 0 &&
+        data.chapterCount <= 10000 &&
+        data.status in ['draft', 'published'] &&
+        data.isFeatured is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidChapter(data) {
+      return hasOnlyAllowedFields([
+          'order', 'title', 'contentMarkdown', 'readingTimeMin',
+          'createdAt', 'updatedAt'
+        ]) &&
+        hasRequiredFields([
+          'order', 'title', 'contentMarkdown', 'readingTimeMin',
+          'createdAt', 'updatedAt'
+        ]) &&
+        isNumberInRange(data.order, 0, 10000) &&
+        isStringInRange(data.title, 1, 240) &&
+        isStringInRange(data.contentMarkdown, 0, 250000) &&
+        isNumberInRange(data.readingTimeMin, 0, 10000) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidProgress(data) {
+      return hasOnlyAllowedFields([
+          'type', 'itemId', 'completedLessonIds', 'lastLessonId',
+          'lastChapterId', 'percentComplete', 'updatedAt'
+        ]) &&
+        hasRequiredFields(['type', 'itemId', 'percentComplete', 'updatedAt']) &&
+        data.type in ['course', 'book'] &&
+        isStringInRange(data.itemId, 1, 128) &&
+        isNumberInRange(data.percentComplete, 0, 100) &&
+        isValidOptionalList(data, 'completedLessonIds', 2000) &&
+        isValidOptionalString(data, 'lastLessonId', 0, 128) &&
+        isValidOptionalString(data, 'lastChapterId', 0, 128) &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidBookmark(data) {
+      return hasOnlyAllowedFields([
+          'itemType', 'itemId', 'refId', 'title', 'subtitle', 'createdAt'
+        ]) &&
+        hasRequiredFields([
+          'itemType', 'itemId', 'refId', 'title', 'subtitle', 'createdAt'
+        ]) &&
+        data.itemType in ['course', 'book'] &&
+        isStringInRange(data.itemId, 1, 128) &&
+        isStringInRange(data.refId, 0, 120) &&
+        isStringInRange(data.title, 0, 200) &&
+        isStringInRange(data.subtitle, 0, 200) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidNote(data) {
+      return hasOnlyAllowedFields([
+          'itemType', 'itemId', 'refId', 'title', 'text', 'updatedAt'
+        ]) &&
+        hasRequiredFields([
+          'itemType', 'itemId', 'refId', 'title', 'text', 'updatedAt'
+        ]) &&
+        data.itemType in ['course', 'book'] &&
+        isStringInRange(data.itemId, 1, 128) &&
+        isStringInRange(data.refId, 0, 120) &&
+        isStringInRange(data.title, 0, 200) &&
+        isStringInRange(data.text, 0, 10000) &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidAnnouncement(data) {
+      return hasOnlyAllowedFields([
+          'title', 'body', 'active', 'createdAt', 'updatedAt'
+        ]) &&
+        hasRequiredFields([
+          'title', 'body', 'active', 'createdAt', 'updatedAt'
+        ]) &&
+        isStringInRange(data.title, 1, 160) &&
+        isStringInRange(data.body, 0, 2000) &&
+        data.active is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    // Users (CONTAINS PII: email) — never readable by other non-admin users
+    match /users/{userId} {
+      allow read: if isOwner(userId) || isAdmin();
+
+      allow create: if isOwner(userId) &&
+        isValidUser(request.resource.data) &&
+        request.resource.data.uid == userId &&
+        request.resource.data.status == 'active' &&
+        request.resource.data.createdAt == request.time &&
+        request.resource.data.lastLoginAt == request.time &&
+        (
+          request.resource.data.role == 'user' ||
+          (isSuperAdmin() && request.resource.data.role == 'admin')
+        );
+
+      allow update: if isValidUser(request.resource.data) &&
+        areImmutableFieldsUnchanged(['uid', 'email', 'createdAt']) &&
+        (
+          // Owner self-sync on login (cannot change role or status unless super admin promoting self)
+          (isOwner(userId) &&
+            request.resource.data.lastLoginAt == request.time &&
+            (
+              areImmutableFieldsUnchanged(['role', 'status']) ||
+              (isSuperAdmin() &&
+                request.resource.data.role == 'admin' &&
+                request.resource.data.status == 'active')
+            )
+          ) ||
+          // Admin role/status management (delegated admins cannot alter super admin account)
+          (isAdmin() &&
+            request.resource.data.diff(resource.data).affectedKeys().hasOnly(['role', 'status']) &&
+            (isSuperAdmin() || resource.data.email.lower() != 'sujithsharma17@gmail.com')
+          )
+        );
+
+      allow delete: if false;
+
+      // Personal learning progress
+      match /progress/{itemId} {
+        allow read: if isOwner(userId);
+        allow create, update: if isOwner(userId) &&
+          isNotSuspended() &&
+          isValidProgress(request.resource.data) &&
+          request.resource.data.updatedAt == request.time;
+        allow delete: if isOwner(userId) && isNotSuspended();
+      }
+
+      // Personal bookmarks
+      match /bookmarks/{bookmarkId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+          isNotSuspended() &&
+          isValidBookmark(request.resource.data) &&
+          request.resource.data.createdAt == request.time;
+        allow update: if isOwner(userId) &&
+          isNotSuspended() &&
+          isValidBookmark(request.resource.data) &&
+          areImmutableFieldsUnchanged(['createdAt']);
+        allow delete: if isOwner(userId) && isNotSuspended();
+      }
+
+      // Personal study notes
+      match /notes/{noteId} {
+        allow read: if isOwner(userId);
+        allow create, update: if isOwner(userId) &&
+          isNotSuspended() &&
+          isValidNote(request.resource.data) &&
+          request.resource.data.updatedAt == request.time;
+        allow delete: if isOwner(userId) && isNotSuspended();
+      }
+    }
+
+    // Courses & Lessons
+    match /courses/{courseId} {
+      allow read: if isAuthenticated() &&
+        (resource.data.status == 'published' || isAdmin());
+      allow create: if isAdmin() &&
+        isValidCourse(request.resource.data) &&
+        request.resource.data.createdAt == request.time &&
+        request.resource.data.updatedAt == request.time;
+      allow update: if isAdmin() &&
+        isValidCourse(request.resource.data) &&
+        areImmutableFieldsUnchanged(['createdAt']) &&
+        request.resource.data.updatedAt == request.time;
+      allow delete: if isAdmin();
+
+      match /lessons/{lessonId} {
+        allow read: if isAuthenticated() &&
+          (isAdmin() || isPublishedCourse(courseId));
+        allow create: if isAdmin() &&
+          isValidLesson(request.resource.data) &&
+          request.resource.data.createdAt == request.time &&
+          request.resource.data.updatedAt == request.time;
+        allow update: if isAdmin() &&
+          isValidLesson(request.resource.data) &&
+          areImmutableFieldsUnchanged(['createdAt']) &&
+          request.resource.data.updatedAt == request.time;
+        allow delete: if isAdmin();
+      }
+    }
+
+    // Books & Chapters
+    match /books/{bookId} {
+      allow read: if isAuthenticated() &&
+        (resource.data.status == 'published' || isAdmin());
+      allow create: if isAdmin() &&
+        isValidBook(request.resource.data) &&
+        request.resource.data.createdAt == request.time &&
+        request.resource.data.updatedAt == request.time;
+      allow update: if isAdmin() &&
+        isValidBook(request.resource.data) &&
+        areImmutableFieldsUnchanged(['createdAt']) &&
+        request.resource.data.updatedAt == request.time;
+      allow delete: if isAdmin();
+
+      match /chapters/{chapterId} {
+        allow read: if isAuthenticated() &&
+          (isAdmin() || isPublishedBook(bookId));
+        allow create: if isAdmin() &&
+          isValidChapter(request.resource.data) &&
+          request.resource.data.createdAt == request.time &&
+          request.resource.data.updatedAt == request.time;
+        allow update: if isAdmin() &&
+          isValidChapter(request.resource.data) &&
+          areImmutableFieldsUnchanged(['createdAt']) &&
+          request.resource.data.updatedAt == request.time;
+        allow delete: if isAdmin();
+      }
+    }
+
+    // Announcements
+    match /announcements/{announcementId} {
+      allow read: if isAuthenticated() &&
+        (resource.data.active == true || isAdmin());
+      allow create: if isAdmin() &&
+        isValidAnnouncement(request.resource.data) &&
+        request.resource.data.createdAt == request.time &&
+        request.resource.data.updatedAt == request.time;
+      allow update: if isAdmin() &&
+        isValidAnnouncement(request.resource.data) &&
+        areImmutableFieldsUnchanged(['createdAt']) &&
+        request.resource.data.updatedAt == request.time;
+      allow delete: if isAdmin();
+    }
+
+    // Default deny for everything else
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
