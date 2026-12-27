@@ -17,7 +17,7 @@ export function renderAuthView(container) {
       <div class="auth-page">
         <aside class="auth-showcase">
           <div>
-            <div class="brand" style="color:#fff;padding:0;">
+            <div class="brand" style="color:var(--text);padding:0;">
               <img class="brand-logo" src="/assets/pratham-palep-logo.jpg" alt="">
               <span style="font-size:1.2rem;">Pratham Palep eLibrary</span>
             </div>
