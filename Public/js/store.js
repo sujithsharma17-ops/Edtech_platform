@@ -110,8 +110,8 @@ export async function syncUserProfile(user) {
       }
       await updateDoc(ref, updates).catch(() => {});
       state.profile = { ...data, ...updates, id: snap.id };
-      state.isAdmin = state.isSuperAdmin || data.role === "admin";
       state.isSuspended = data.status === "suspended" && !state.isSuperAdmin;
+      state.isAdmin = state.isSuperAdmin || (data.role === "admin" && !state.isSuspended);
     }
   } catch (err) {
     state.dbError = describeFirestoreError(err);
