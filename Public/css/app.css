@@ -91,7 +91,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
   width: 34px;
   height: 34px;
   border-radius: 10px;
-  background: linear-gradient(135deg, #4f46e5, #7c3aed);
+  background: linear-gradient(135deg, #14365b 0%, #216849 100%);
   display: grid;
   place-items: center;
   color: #fff;
@@ -358,7 +358,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .media-thumb {
   position: relative;
   aspect-ratio: 16 / 9;
-  background: linear-gradient(135deg, #312e81, #4f46e5 55%, #7c3aed);
+  background: linear-gradient(135deg, #14365b 0%, #1c594b 62%, #977b35 100%);
   overflow: hidden;
   display: flex;
   align-items: center;
@@ -441,14 +441,14 @@ button, input, select, textarea { font: inherit; color: inherit; }
 }
 .progress-fill {
   height: 100%;
-  background: linear-gradient(90deg, #4f46e5, #7c3aed);
+  background: linear-gradient(90deg, #216849 0%, #d7b454 100%);
   border-radius: var(--radius-pill);
   transition: width 0.25s ease;
 }
 
 /* Hero Banner */
 .hero-banner {
-  background: linear-gradient(125deg, #312e81 0%, #4f46e5 55%, #7c3aed 100%);
+  background: radial-gradient(ellipse at 88% 0%, rgba(215, 180, 84, 0.2), transparent 32%), linear-gradient(125deg, #14365b 0%, #174f49 64%, #216849 100%);
   color: #fff;
   border-radius: var(--radius-xl);
   padding: 28px 30px;
@@ -467,8 +467,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 }
 .hero-banner p { margin: 0; opacity: 0.9; max-width: 560px; font-size: 0.95rem; }
 .hero-actions { display: flex; gap: 10px; flex-wrap: wrap; }
-.hero-banner .btn-light { background: #fff; color: #312e81; }
-.hero-banner .btn-light:hover { background: #eef2ff; }
+.hero-banner .btn-light { background: #fff; color: #14365b; }
+.hero-banner .btn-light:hover { background: #f5eed8; }
 .hero-banner .btn-outline-light {
   background: rgba(255, 255, 255, 0.14);
   border-color: rgba(255, 255, 255, 0.3);
