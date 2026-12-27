@@ -180,6 +180,13 @@ service cloud.firestore {
       return exists(path) && get(path).data.status == 'published';
     }
 
+    function canManageBook(bookId) {
+      let path = /databases/$(database)/documents/books/$(bookId);
+      return isSuperAdmin() ||
+        (isAuthenticated() && isNotSuspended() && exists(path) &&
+          get(path).data.createdByUid == request.auth.uid);
+    }
+
     function hasRequiredFields(fields) {
       return request.resource.data.keys().hasAll(fields);
     }
@@ -313,7 +320,7 @@ service cloud.firestore {
       return hasOnlyAllowedFields([
           'title', 'author', 'description', 'category', 'coverUrl',
           'format', 'pdfUrl', 'estimatedReadMin', 'chapterCount',
-          'status', 'isFeatured', 'createdAt', 'updatedAt'
+          'status', 'isFeatured', 'createdByUid', 'createdAt', 'updatedAt'
         ]) &&
         hasRequiredFields([
           'title', 'author', 'description', 'category', 'coverUrl',
@@ -333,6 +340,7 @@ service cloud.firestore {
         data.chapterCount <= 10000 &&
         data.status in ['draft', 'published'] &&
         data.isFeatured is bool &&
+        (!('createdByUid' in data) || isStringInRange(data.createdByUid, 1, 128)) &&
         data.createdAt is timestamp &&
         data.updatedAt is timestamp;
     }
@@ -499,7 +507,10 @@ service cloud.firestore {
         request.resource.data.updatedAt == request.time;
       allow update: if canManageCourse(courseId) &&
         isValidCourse(request.resource.data) &&
-        areImmutableFieldsUnchanged(['createdAt', 'createdByUid']) &&
+        areImmutableFieldsUnchanged(['createdAt']) &&
+        (!('createdByUid' in resource.data)
+          ? isSuperAdmin()
+          : areImmutableFieldsUnchanged(['createdByUid'])) &&
         request.resource.data.updatedAt == request.time;
       allow delete: if canManageCourse(courseId);
 
@@ -524,26 +535,27 @@ service cloud.firestore {
         (resource.data.status == 'published' || isAdmin());
       allow create: if isAdmin() &&
         isValidBook(request.resource.data) &&
+        request.resource.data.createdByUid == request.auth.uid &&
         request.resource.data.createdAt == request.time &&
         request.resource.data.updatedAt == request.time;
-      allow update: if isAdmin() &&
+      allow update: if canManageBook(bookId) &&
         isValidBook(request.resource.data) &&
-        areImmutableFieldsUnchanged(['createdAt']) &&
+        areImmutableFieldsUnchanged(['createdAt', 'createdByUid']) &&
         request.resource.data.updatedAt == request.time;
-      allow delete: if isAdmin();
+      allow delete: if canManageBook(bookId);
 
       match /chapters/{chapterId} {
         allow read: if isAuthenticated() &&
           (isAdmin() || isPublishedBook(bookId));
-        allow create: if isAdmin() &&
+        allow create: if canManageBook(bookId) &&
           isValidChapter(request.resource.data) &&
           request.resource.data.createdAt == request.time &&
           request.resource.data.updatedAt == request.time;
-        allow update: if isAdmin() &&
+        allow update: if canManageBook(bookId) &&
           isValidChapter(request.resource.data) &&
           areImmutableFieldsUnchanged(['createdAt']) &&
           request.resource.data.updatedAt == request.time;
-        allow delete: if isAdmin();
+        allow delete: if canManageBook(bookId);
       }
     }
 
