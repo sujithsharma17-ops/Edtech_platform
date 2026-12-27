@@ -12,7 +12,7 @@ import { renderBookReaderView } from "./views/bookReaderView.js";
 import { renderLibraryView } from "./views/libraryView.js";
 import { renderAdminView, renderAdminCourseDetail, renderAdminBookDetail } from "./views/adminView.js";
 
-const THEME_KEY = "pratham_palep_theme";
+const THEME_KEY = "pratham_palep_theme_v2";
 const appRoot = document.getElementById("app");
 
 function applyTheme(theme) {
@@ -25,7 +25,7 @@ function applyTheme(theme) {
 let currentTheme = applyTheme(
   (() => {
     try { return localStorage.getItem(THEME_KEY); } catch { return null; }
-  })() || (window.matchMedia?.("(prefers-color-scheme: dark)").matches ? "dark" : "light")
+  })() || "light"
 );
 
 function routeTitle(route) {
