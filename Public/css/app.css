@@ -852,3 +852,68 @@ html, body {
   .auth-panel { padding: 16px; }
   .auth-card { padding: 24px 20px; }
 }
+
+
+/* Premium route surface: content stays distinct from the tribute artwork. */
+.page-container {
+  position: relative;
+  isolation: isolate;
+  width: calc(100% - 36px);
+  max-width: 1240px;
+  margin: 18px auto 32px;
+  padding: 28px 24px 44px;
+  background: color-mix(in srgb, var(--surface) 82%, transparent);
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  box-shadow: 0 14px 38px rgba(20, 38, 52, 0.09);
+}
+.page-container > * { position: relative; z-index: 1; }
+.page-container::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    radial-gradient(circle at 100% 0%, rgba(214, 173, 74, 0.07), transparent 28%),
+    radial-gradient(circle at 0% 100%, rgba(37, 115, 84, 0.06), transparent 30%);
+  pointer-events: none;
+}
+.table-wrap {
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  background: var(--surface);
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+.table { min-width: 720px; }
+.table th { background: var(--surface-2); }
+.table td { background: color-mix(in srgb, var(--surface) 94%, transparent); }
+.table tbody tr:hover td { background: var(--surface-hover); }
+.hero-banner { border-radius: 22px; }
+.hero-banner::before {
+  content: "";
+  position: absolute;
+  width: 240px;
+  height: 240px;
+  right: 4%;
+  top: -155px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.055);
+  pointer-events: none;
+}
+.card, .media-card, .stat-card, .empty-state, .auth-card {
+  border-radius: 16px;
+  box-shadow: var(--shadow-sm);
+}
+.media-card:hover { box-shadow: var(--shadow-md); }
+.btn { border-radius: 10px; }
+@media (max-width: 600px) {
+  .page-container {
+    width: calc(100% - 20px);
+    margin: 10px auto 24px;
+    padding: 18px 14px 34px;
+    border-radius: 17px;
+  }
+  .table { min-width: 720px; }
+}
