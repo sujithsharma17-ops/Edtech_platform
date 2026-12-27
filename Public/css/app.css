@@ -931,9 +931,8 @@ html, body {
       color-mix(in srgb, var(--bg) 98%, transparent) 116px 176px,
       transparent 194px),
     linear-gradient(to bottom,
-      transparent 0 71%,
-      color-mix(in srgb, var(--bg) 78%, transparent) 76%,
-      var(--bg) 84% 100%),
+      transparent 0 70%,
+      var(--bg) 73% 100%),
     linear-gradient(var(--page-wash), var(--page-wash)),
     url("/assets/pratham-palep-background.jpg");
   background-position: center center;
